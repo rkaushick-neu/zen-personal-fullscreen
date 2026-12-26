@@ -20,6 +20,16 @@ The popup that appears when a site takes control of your pointer gets the same l
 
 The site's name and the lock or warning icon always stay visible, because they tell you which site took over your screen.
 
+## Is it safe?
+
+You don't have to take my word for it. The whole mod is one short, readable file, [`chrome.css`](chrome.css).
+
+- **No code**: it's only CSS, with no JavaScript. It can't read your passwords, history or files.
+- **No connections**: it loads nothing from the internet and collects nothing.
+- **Nothing important hidden**: the site's name and the lock or warning icon always stay visible.
+
+To check, search `chrome.css` for `url(`, `@import` and `http`. Every match is on one line: the string lights, a drawing embedded in the file. The `http://www.w3.org/2000/svg` in it is a standard label for SVG images, not a link that gets opened, and each `url(%23...)` points to a color inside the drawing.
+
 ## Install
 
 1. In `about:config`, set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`.
