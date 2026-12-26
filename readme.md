@@ -35,6 +35,7 @@ Delete a setting to go back to its default.
 ## Notes
 
 - How long the popup stays is up to Zen, not this mod. In `about:config`, change `full-screen-api.warning.timeout` (milliseconds, 3000 by default). Pages that capture the keyboard use `full-screen-api.keyboardlock-warning.timeout`, and the pointer popup uses `pointer-lock-api.warning.timeout`.
+- The exit button says "Exit (esc)" in English. Other languages keep Zen's own text.
 - With Reduce Motion turned on in your system settings, the popup only fades and the lights stop twinkling.
 - Made for Zen 1.28b on macOS. A later Zen version may limit how much mods can change this popup.
 

@@ -14,6 +14,7 @@ A CSS-only Zen Browser mod that restyles the full screen and pointer lock popups
 - Both popups are HTML popovers with the class `.pointerlockfswarning`. Markup, CSS and logic are Firefox's: `fullscreen-and-pointerlock.inc.xhtml`, `fullscreen-and-pointerlock.css`, and `PointerlockFsWarning` in `browser-fullScreenAndPointerLock.js`.
 - States: `[onscreen]` on entering, `[ontop]` when the pointer touches the top edge, neither while hiding. They only set `--pfs-y` and `--pfs-opacity`.
 - `::before` is Firefox's lock or warning icon. `::after` is the lights.
+- The exit button's short label is its `::after`, chosen by `data-l10n-id`, English only. The browser's text is at `font-size: 0`, so if `::after` is ever blocked the button looks empty: remove the short label then.
 - Colors follow `--zen-primary-color` and `zen.view.window.scheme`. All lengths follow `--pfs-size`.
 
 ## Constraints

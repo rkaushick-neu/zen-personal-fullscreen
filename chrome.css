@@ -213,6 +213,32 @@
   }
 }
 
+/* A shorter label: "Exit (esc)" for "Exit Full Screen (esc)". The browser's own
+   text is shrunk to nothing, so screen readers still read it, and the new one
+   is drawn after it (the "" keeps it from being read twice). English only:
+   other languages keep the browser's text. */
+#fullscreen-exit-button[data-l10n-id]:lang(en) {
+  font-size: 0 !important;
+
+  &::after {
+    content: "Exit (Esc)" / "";
+    font-size: var(--pfs-font);
+  }
+
+  &[data-l10n-id="fullscreen-exit-mac-button"]::after {
+    content: "Exit (esc)" / "";
+  }
+
+  /* Sites that capture the keyboard need a long press */
+  &[data-l10n-id="fullscreen-keyboardlock-exit-button"]::after {
+    content: "Exit (hold Esc)" / "";
+  }
+
+  &[data-l10n-id="fullscreen-keyboardlock-exit-mac-button"]::after {
+    content: "Exit (hold esc)" / "";
+  }
+}
+
 /* Hide the exit button setting. Esc still works. */
 @media -moz-pref("mod.personalfullscreen.hidebutton") {
   #fullscreen-exit-button {
