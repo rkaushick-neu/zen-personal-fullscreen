@@ -1,0 +1,160 @@
+/* Personal full screen
+   Restyles the "youtube.com is now full screen" popup and the pointer lock
+   popup, which share the class .pointerlockfswarning.
+
+   Why !important is everywhere: Zen loads mods (and userChrome.css) as user
+   styles, and those lose to the browser's own styles however specific the
+   selector is. Only !important wins. Declarations without it are ones the
+   browser doesn't set, such as the variables. */
+
+/* ---------- Colors ----------
+   One accent tints the panel, as in Personal URL bar. */
+:root {
+  --pfs-accent: var(--zen-primary-color, #6b7684);
+  --pfs-transparency: 20%;
+  /* The panel's lightness limits. The video behind it may be pure white or
+     pure black, and may not be blurred, so these keep the text at 4.5:1 or
+     better in the worst case. They depend on the transparency. */
+  --pfs-max: 0.37; /* dark panel */
+  --pfs-min: 0.86; /* light panel */
+
+  --pfs-light: oklch(from color-mix(in srgb, var(--pfs-accent) 60%, hsl(0 0 96)) max(l, var(--pfs-min)) c h);
+  --pfs-dark: oklch(from color-mix(in srgb, var(--pfs-accent) 60%, hsl(0 0 10)) min(l, var(--pfs-max)) c h);
+  --pfs-panel: var(--pfs-light);
+  --pfs-text: #121214;
+  --pfs-scheme: light;
+}
+
+/* Dark theme, decided the way Zen picks the URL bar's scheme (zen-theme.css) */
+@media -moz-pref("zen.view.window.scheme", 0), (-moz-pref("zen.view.window.scheme", 2) and (-moz-system-dark-theme)) {
+  :root {
+    --pfs-panel: var(--pfs-dark);
+    --pfs-text: #fff;
+    --pfs-scheme: dark;
+  }
+}
+:root[privatebrowsingmode="temporary"] {
+  --pfs-panel: var(--pfs-dark);
+  --pfs-text: #fff;
+  --pfs-scheme: dark;
+}
+
+/* ---------- Panel ---------- */
+.pointerlockfswarning {
+  /* Hidden: just above its resting place and see-through. The states below
+     only change these variables, so no state can be left without a position. */
+  --pfs-y: -24px;
+  --pfs-opacity: 0;
+
+  gap: 10px !important;
+  min-height: 46px !important;
+  padding: 7px 16px !important;
+  color-scheme: var(--pfs-scheme) !important;
+  color: var(--pfs-text) !important;
+  background-color: color-mix(in srgb, var(--pfs-panel), transparent var(--pfs-transparency)) !important;
+  /* A bonus where it works. The panel is readable without it. */
+  backdrop-filter: blur(25px) saturate(2) !important;
+  border: 1px solid color-mix(in srgb, var(--pfs-text), transparent 86%) !important;
+  border-radius: 15px !important;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.24) !important;
+
+  /* The URL bar's font (zen-theme.css) */
+  font: 400 14px/1.4 system-ui, sans-serif !important;
+
+  /* The browser removes the popup when a transition ends, so one must always
+     run: never use none or 0s here. Both properties share one duration, so
+     neither is cut short. */
+  translate: 0 var(--pfs-y) !important;
+  opacity: var(--pfs-opacity) !important;
+  transition:
+    translate 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    opacity 220ms ease-out !important;
+
+  @starting-style {
+    translate: 0 -24px !important;
+    opacity: 0 !important;
+  }
+
+  /* On entering full screen */
+  &[onscreen] {
+    --pfs-y: 24px;
+    --pfs-opacity: 1;
+  }
+
+  /* When the pointer touches the top edge. The browser tucks the popup's top
+     edge off-screen here. This one floats, so all its corners show. */
+  &[ontop] {
+    --pfs-y: 12px;
+    --pfs-opacity: 1;
+  }
+
+  /* Clear of the macOS menu bar, as in the browser's own rule */
+  :root[macOSNativeFullscreen] &[ontop] {
+    --pfs-y: 80px;
+  }
+
+  /* The lock or warning icon. The browser picks the image. */
+  &::before {
+    flex: none;
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  /* The button sits as far from the end as from the top and bottom */
+  &:has(> #fullscreen-exit-button) {
+    padding-inline-end: 7px !important;
+  }
+}
+
+/* Reduce Motion: only a fade. The jump between positions happens while the
+   popup is invisible: at the start when showing, at the end when hiding. */
+@media (prefers-reduced-motion: reduce) {
+  .pointerlockfswarning {
+    --pfs-jump: step-end;
+    transition:
+      translate 150ms var(--pfs-jump),
+      opacity 150ms linear !important;
+
+    &:is([onscreen], [ontop]) {
+      --pfs-jump: step-start;
+    }
+  }
+}
+
+/* ---------- Text ---------- */
+.pointerlockfswarning-domain-text,
+.pointerlockfswarning-generic-text {
+  margin: 0 !important; /* the panel's gap does the spacing */
+}
+
+.pointerlockfswarning-domain {
+  font-weight: 600 !important;
+}
+
+/* ---------- Exit button ----------
+   Its fill is solid, so its text stays readable whatever is playing. */
+#fullscreen-exit-button {
+  flex: none;
+  appearance: none !important;
+  margin-inline-start: 6px !important;
+  padding: 5px 12px !important;
+  border: none !important;
+  border-radius: 8px !important; /* the panel's 15px, less its padding */
+  background-color: color-mix(in oklab, var(--pfs-panel), var(--pfs-text) 10%) !important;
+  color: inherit !important;
+  font: inherit !important;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: color-mix(in oklab, var(--pfs-panel), var(--pfs-text) 20%) !important;
+  }
+
+  &:hover:active {
+    background-color: color-mix(in oklab, var(--pfs-panel), var(--pfs-text) 5%) !important;
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor !important;
+    outline-offset: 1px !important;
+  }
+}
