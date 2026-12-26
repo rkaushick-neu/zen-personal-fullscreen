@@ -1,0 +1,10 @@
+{
+  "id": "personal-full-screen",
+  "name": "Personal full screen",
+  "description": "A clean, modern full screen popup that matches your workspace, with optional string lights.",
+  "author": "Rishabh Kaushick",
+  "version": "1.0.0",
+  "style": "chrome.css",
+  "readme": "readme.md",
+  "preferences": "preferences.json"
+}
