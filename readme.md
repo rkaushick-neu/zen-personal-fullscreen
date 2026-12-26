@@ -2,7 +2,11 @@
 
 A clean, modern look for the popup that says "youtube.com is now full screen". It matches your workspace's color and pairs with [Personal URL bar](https://github.com/rkaushick-neu/zen-personal-url-bar).
 
+![The full screen popup in slate blue, with string lights along its bottom edge](https://raw.githubusercontent.com/rkaushick-neu/zen-personal-fullscreen/main/assets/hero.png)
+
 The popup that appears when a site takes control of your pointer gets the same look.
+
+![The popup in six workspace colors, in dark mode on the left and light mode on the right](https://raw.githubusercontent.com/rkaushick-neu/zen-personal-fullscreen/main/assets/colors.png)
 
 ## Settings
 
@@ -11,6 +15,8 @@ The popup that appears when a site takes control of your pointer gets the same l
 - **Size**: Small, Medium (default) or Large.
 - **String lights**: twinkling lights along the bottom edge. Off by default.
 - **Hide the exit button**: Esc still works. Off by default.
+
+![The settings: Dark and Light colors, Small and Large sizes, string lights, and the exit button hidden](https://raw.githubusercontent.com/rkaushick-neu/zen-personal-fullscreen/main/assets/options.png)
 
 The site's name and the lock or warning icon always stay visible, because they tell you which site took over your screen.
 
@@ -41,4 +47,4 @@ Delete a setting to go back to its default.
 
 ## Credits and license
 
-The panel and lights come from Personal URL bar, which is based on [Cleaned URL bar](https://github.com/dinnoyow/zen-cleaned-url-bar) by DinnoDEV. MIT licensed, see `LICENSE`.
+The panel and lights come from [Personal URL bar](https://github.com/rkaushick-neu/zen-personal-url-bar), which is based on [Cleaned URL bar](https://github.com/dinnoyow/zen-cleaned-url-bar) by DinnoDEV. MIT licensed, see `LICENSE`.
