@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Personal full screen: preview</title>
+<!-- Dev only. Run `python3 -m http.server` in this folder, then open
+     http://localhost:8000/preview.html
+
+     Each popup is an iframe with the real chrome.css. Pages can't read
+     -moz-pref(), so before use every -moz-pref(...) in it is replaced by a
+     media query that is always true or always false for that popup. -->
+<style>
+  body { margin: 0; padding: 24px; font: 14px/1.5 system-ui, sans-serif; background: #ddd; color: #222; }
+  h2 { font-size: 15px; margin: 28px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 12px; }
+  figure { margin: 0; }
+  figcaption { font-size: 12px; }
+  iframe { display: block; width: 100%; height: 112px; border: 0; border-radius: 6px; }
+</style>
+<p id="error"></p>
+<main></main>
+<script type="module">
+const P = "mod.personalfullscreen.";
+const SCHEME = "zen.view.window.scheme"; // 0 dark, 1 light
+
+// Backgrounds stand in for video
+const BG = {
+  bright: "#fff",
+  dark: "#000",
+  photo: "linear-gradient(100deg, #1d1a14 10%, #8aa4c8 30%, #6d4a2c 45%, #e2b673 60%, #2a2218 80%, #54636b)",
+};
+const SPACES = { slate: "#5b6f8f", red: "#d33f49", green: "#3f9b5a", yellow: "#e8c33a", pink: "#f2a3c7", violet: "#6a4de0" };
+
+// The browser's own rules for the popup, shortened (Firefox 162)
+const BASE = `
+[popover] { position: fixed; inset: 0; width: fit-content; height: fit-content; margin: auto; overflow: auto; }
+.pointerlockfswarning { will-change: translate; transition: translate 300ms ease-in; translate: 0 -100px;
+  pointer-events: none; top: 0; bottom: auto; box-sizing: border-box; width: max-content; max-width: 95%;
+  font-size: 21px; align-items: center; color-scheme: dark; background-color: rgba(45,62,72,.9); color: #fafafa;
+  box-shadow: 0 0 5px 2px rgba(0,0,0,.5); border-radius: 8px; border: 2px solid currentColor; padding: 24px 16px; }
+.pointerlockfswarning:popover-open { display: flex; }
+.pointerlockfswarning[onscreen] { translate: 0 50px; }
+.pointerlockfswarning[ontop] { translate: 0 -10px; }
+.pointerlockfswarning[data-identity]::before { content: ""; width: 24px; height: 24px; background-size: cover; }
+.pointerlockfswarning-domain-text { margin: 0 16px; overflow-wrap: break-word; min-width: 1px; }
+.pointerlockfswarning-domain { font-weight: 700; }
+#fullscreen-exit-button { pointer-events: auto; margin: 0; }
+html { height: 100%; }`;
+
+// Stand-ins for the browser's icons, which pages can't load
+const icon = (identity, color) => `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='${color}' stroke-width='1.3'>
+  <rect x='2.7' y='7.6' width='10.6' height='7.7' rx='1.4'/><path d='M4.6 7.6V4a3.4 3.4 0 0 1 6.8 0v3.6'/>${
+  identity == "unknownIdentity" ? "<path stroke='#f90d3f' stroke-linecap='round' d='m1.6 2.6 12.8 12.8'/>" : ""}</svg>`)}")`;
+
+const applyPrefs = (css, prefs) => css.replace(
+  /-moz-pref\(\s*"([^"]+)"\s*(?:,\s*"?([^")]+)"?\s*)?\)/g,
+  (_, name, value) => {
+    const on = value === undefined ? !!prefs[name] : String(prefs[name]) === value;
+    return on ? "(min-width: 0)" : "(max-width: 0)";
+  });
+
+function popup(css, { bg = "photo", space = "slate", scheme = 0, prefs = {}, state = "onscreen", identity = "verifiedDomain",
+    kind = "fullscreen", text, button = "Exit Full Screen (esc)", focus = false }) {
+  const all = { [SCHEME]: scheme };
+  for (const key in prefs) all[P + key] = prefs[key];
+  text ??= kind == "fullscreen"
+    ? `<span class="pointerlockfswarning-domain">youtube.com</span> is now full screen`
+    : `<span class="pointerlockfswarning-domain">example.com</span> has control of your pointer. Press Esc to take back control.`;
+  const frame = document.createElement("iframe");
+  frame.srcdoc = `<!DOCTYPE html><style>${BASE}</style><style>${applyPrefs(css, all)}</style>
+    <body style="margin:0;background:${BG[bg]}">
+    <div id="${kind}-warning" class="pointerlockfswarning" popover="manual" ${identity ? `data-identity="${identity}"` : ""}>
+      <div class="pointerlockfswarning-domain-text">${text}</div>
+      ${kind == "fullscreen" ? `<button id="fullscreen-exit-button">${button}</button>` : ""}
+    </div>`;
+  frame.onload = () => {
+    const doc = frame.contentDocument, el = doc.querySelector("[popover]");
+    doc.documentElement.style.setProperty("--zen-primary-color", SPACES[space]);
+    if (identity) {
+      const style = doc.createElement("style");
+      style.textContent = `.pointerlockfswarning::before { background-image: ${icon(identity, frame.contentWindow.getComputedStyle(el).color)} }`;
+      doc.head.append(style);
+    }
+    el.showPopover();
+    el.setAttribute(state, "");
+    if (focus) el.querySelector("button").focus({ focusVisible: true });
+  };
+  return frame;
+}
+
+function section(title, items) {
+  const h2 = document.createElement("h2"), grid = document.createElement("div");
+  h2.textContent = title;
+  grid.className = "grid";
+  for (const [label, options] of items) {
+    const figure = document.createElement("figure"), caption = document.createElement("figcaption");
+    caption.textContent = label;
+    figure.append(popup(CSS_TEXT, options), caption);
+    grid.append(figure);
+  }
+  document.querySelector("main").append(h2, grid);
+}
+
+let CSS_TEXT;
+try {
+  CSS_TEXT = await (await fetch("chrome.css", { cache: "no-store" })).text();
+} catch {
+  document.getElementById("error").textContent = "Can't read chrome.css. Open this page through a local server: python3 -m http.server";
+  throw new Error("chrome.css not readable");
+}
+
+const bgs = Object.keys(BG);
+section("Default, dark theme", bgs.map(bg => [bg, { bg }]));
+section("Default, light theme", bgs.map(bg => [bg, { bg, scheme: 1 }]));
+section("Workspace colors", Object.keys(SPACES).flatMap(space => [0, 1].map(scheme =>
+  [`${space}, ${scheme ? "light" : "dark"} theme`, { space, scheme, bg: scheme ? "dark" : "bright" }])));
+section("States and content", [
+  ["Pointer at the top edge", { state: "ontop" }],
+  ["Not secure", { identity: "unknownIdentity" }],
+  ["Not secure, light theme", { identity: "unknownIdentity", scheme: 1 }],
+  ["No icon or domain", { identity: "", text: "This document is now full screen" }],
+  ["Button focused", { focus: true }],
+  ["Keyboard lock", { button: "Exit Full Screen (Press and hold esc)" }],
+  ["Pointer lock", { kind: "pointerlock" }],
+  ["Long domain", { text: `<span class="pointerlockfswarning-domain">a-really-long-domain-name-that-keeps-on-going-and-going.example.co.uk</span> is now full screen` }],
+]);
+</script>
+</html>
