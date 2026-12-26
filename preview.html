@@ -57,7 +57,8 @@ const applyPrefs = (css, prefs) => css.replace(
   (_, name, value) => {
     const on = value === undefined ? !!prefs[name] : String(prefs[name]) === value;
     return on ? "(min-width: 0)" : "(max-width: 0)";
-  });
+  })
+  .replaceAll("</", "<\\/"); // the lights' SVG has a </style>, which would end the page's own
 
 function popup(css, { bg = "photo", space = "slate", scheme = 0, prefs = {}, state = "onscreen", identity = "verifiedDomain",
     kind = "fullscreen", text, button = "Exit Full Screen (esc)", focus = false }) {
@@ -114,6 +115,15 @@ section("Default, dark theme", bgs.map(bg => [bg, { bg }]));
 section("Default, light theme", bgs.map(bg => [bg, { bg, scheme: 1 }]));
 section("Workspace colors", Object.keys(SPACES).flatMap(space => [0, 1].map(scheme =>
   [`${space}, ${scheme ? "light" : "dark"} theme`, { space, scheme, bg: scheme ? "dark" : "bright" }])));
+const bySpace = prefs => ["slate", "red", "yellow"].flatMap(space => [0, 1].map(scheme =>
+  [`${space}, ${scheme ? "light" : "dark"} theme`, { space, scheme, prefs }]));
+section("Color", ["dark", "light"].flatMap(color => bgs.map(bg => [`${color}, ${bg}`, { bg, prefs: { color } }])));
+section("Transparency", ["0", "10", "30", "40"].flatMap(transparency => [0, 1].map(scheme =>
+  [`${transparency}%, ${scheme ? "light" : "dark"} theme`, { scheme, prefs: { transparency } }])));
+section("Size", ["small", "medium", "large"].flatMap(size => [{ size }, { size, lights: true }].map(prefs =>
+  [size + (prefs.lights ? ", lights" : ""), { prefs }])));
+section("Lights", bySpace({ lights: true }));
+section("Exit button hidden", [["no lights", { prefs: { hidebutton: true } }], ["lights", { prefs: { hidebutton: true, lights: true } }]]);
 section("States and content", [
   ["Pointer at the top edge", { state: "ontop" }],
   ["Not secure", { identity: "unknownIdentity" }],
