@@ -18,11 +18,22 @@
   --pfs-max: 0.37; /* dark panel */
   --pfs-min: 0.86; /* light panel */
 
-  --pfs-light: oklch(from color-mix(in srgb, var(--pfs-accent) 60%, hsl(0 0 96)) max(l, var(--pfs-min)) c h);
-  --pfs-dark: oklch(from color-mix(in srgb, var(--pfs-accent) 60%, hsl(0 0 10)) min(l, var(--pfs-max)) c h);
+  --pfs-light-tint: color-mix(in srgb, var(--pfs-accent) 60%, hsl(0 0 96));
+  --pfs-dark-tint: color-mix(in srgb, var(--pfs-accent) 60%, hsl(0 0 10));
+  --pfs-light: oklch(from var(--pfs-light-tint) max(l, var(--pfs-min)) c h);
+  --pfs-dark: oklch(from var(--pfs-dark-tint) min(l, var(--pfs-max)) c h);
   --pfs-panel: var(--pfs-light);
   --pfs-text: #121214;
   --pfs-scheme: light;
+
+  /* Every length in the popup follows its size */
+  --pfs-size: 1;
+  --pfs-font: round(14px * var(--pfs-size), 1px);
+  --pfs-icon: round(16px * var(--pfs-size), 1px);
+  --pfs-height: round(46px * var(--pfs-size), 1px);
+  --pfs-inset: round(7px * var(--pfs-size), 1px); /* around the button */
+  --pfs-side: round(16px * var(--pfs-size), 1px); /* beside the icon and text */
+  --pfs-gap: round(10px * var(--pfs-size), 1px);
 }
 
 /* Dark theme, decided the way Zen picks the URL bar's scheme (zen-theme.css) */
@@ -33,10 +44,53 @@
     --pfs-scheme: dark;
   }
 }
-:root[privatebrowsingmode="temporary"] {
+/* :where() keeps this as easy to override as the rules around it */
+:root:where([privatebrowsingmode="temporary"]) {
   --pfs-panel: var(--pfs-dark);
   --pfs-text: #fff;
   --pfs-scheme: dark;
+}
+
+/* ---------- Settings ----------
+   Unset, they leave the defaults above. */
+
+/* Dark and Light are neutral and ignore the theme and workspace */
+@media -moz-pref("mod.personalfullscreen.color", "dark") {
+  :root {
+    --pfs-dark-tint: #242427;
+    --pfs-panel: var(--pfs-dark);
+    --pfs-text: #fff;
+    --pfs-scheme: dark;
+  }
+}
+@media -moz-pref("mod.personalfullscreen.color", "light") {
+  :root {
+    --pfs-light-tint: #f5f5f7;
+    --pfs-panel: var(--pfs-light);
+    --pfs-text: #121214;
+    --pfs-scheme: light;
+  }
+}
+
+/* The more see-through the panel, the darker or lighter it has to be */
+@media -moz-pref("mod.personalfullscreen.transparency", "0") {
+  :root { --pfs-transparency: 0%; --pfs-max: 0.42; --pfs-min: 0.78; }
+}
+@media -moz-pref("mod.personalfullscreen.transparency", "10") {
+  :root { --pfs-transparency: 10%; --pfs-max: 0.4; --pfs-min: 0.8; }
+}
+@media -moz-pref("mod.personalfullscreen.transparency", "30") {
+  :root { --pfs-transparency: 30%; --pfs-max: 0.27; --pfs-min: 0.96; }
+}
+@media -moz-pref("mod.personalfullscreen.transparency", "40") {
+  :root { --pfs-transparency: 40%; --pfs-max: 0.14; --pfs-min: 1; }
+}
+
+@media -moz-pref("mod.personalfullscreen.size", "small") {
+  :root { --pfs-size: 0.9; }
+}
+@media -moz-pref("mod.personalfullscreen.size", "large") {
+  :root { --pfs-size: 1.2; }
 }
 
 /* ---------- Panel ---------- */
@@ -46,9 +100,9 @@
   --pfs-y: -24px;
   --pfs-opacity: 0;
 
-  gap: 10px !important;
-  min-height: 46px !important;
-  padding: 7px 16px !important;
+  gap: var(--pfs-gap) !important;
+  min-height: var(--pfs-height) !important;
+  padding: var(--pfs-inset) var(--pfs-side) !important;
   color-scheme: var(--pfs-scheme) !important;
   color: var(--pfs-text) !important;
   background-color: color-mix(in srgb, var(--pfs-panel), transparent var(--pfs-transparency)) !important;
@@ -59,7 +113,7 @@
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.24) !important;
 
   /* The URL bar's font (zen-theme.css) */
-  font: 400 14px/1.4 system-ui, sans-serif !important;
+  font: 400 var(--pfs-font)/1.4 system-ui, sans-serif !important;
 
   /* The browser removes the popup when a transition ends, so one must always
      run: never use none or 0s here. Both properties share one duration, so
@@ -96,13 +150,13 @@
   /* The lock or warning icon. The browser picks the image. */
   &::before {
     flex: none;
-    width: 16px !important;
-    height: 16px !important;
+    width: var(--pfs-icon) !important;
+    height: var(--pfs-icon) !important;
   }
 
   /* The button sits as far from the end as from the top and bottom */
   &:has(> #fullscreen-exit-button) {
-    padding-inline-end: 7px !important;
+    padding-inline-end: var(--pfs-inset) !important;
   }
 }
 
@@ -137,7 +191,7 @@
   flex: none;
   appearance: none !important;
   margin-inline-start: 6px !important;
-  padding: 5px 12px !important;
+  padding: round(5px * var(--pfs-size), 1px) round(12px * var(--pfs-size), 1px) !important;
   border: none !important;
   border-radius: 8px !important; /* the panel's 15px, less its padding */
   background-color: color-mix(in oklab, var(--pfs-panel), var(--pfs-text) 10%) !important;
@@ -156,5 +210,16 @@
   &:focus-visible {
     outline: 2px solid currentColor !important;
     outline-offset: 1px !important;
+  }
+}
+
+/* Hide the exit button setting. Esc still works. */
+@media -moz-pref("mod.personalfullscreen.hidebutton") {
+  #fullscreen-exit-button {
+    display: none !important;
+  }
+
+  .pointerlockfswarning:has(> #fullscreen-exit-button) {
+    padding-inline-end: var(--pfs-side) !important;
   }
 }

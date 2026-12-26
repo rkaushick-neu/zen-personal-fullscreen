@@ -1,0 +1,68 @@
+[
+  {
+    "property": "mod.personalfullscreen.color",
+    "label": "Color",
+    "type": "dropdown",
+    "placeholder": "Match workspace (default)",
+    "options": [
+      {
+        "label": "Dark",
+        "value": "dark"
+      },
+      {
+        "label": "Light",
+        "value": "light"
+      }
+    ]
+  },
+  {
+    "property": "mod.personalfullscreen.transparency",
+    "label": "Transparency",
+    "type": "dropdown",
+    "placeholder": "20% (default)",
+    "options": [
+      {
+        "label": "0%",
+        "value": "0"
+      },
+      {
+        "label": "10%",
+        "value": "10"
+      },
+      {
+        "label": "30%",
+        "value": "30"
+      },
+      {
+        "label": "40%",
+        "value": "40"
+      }
+    ]
+  },
+  {
+    "property": "mod.personalfullscreen.size",
+    "label": "Size",
+    "type": "dropdown",
+    "placeholder": "Medium (default)",
+    "options": [
+      {
+        "label": "Small",
+        "value": "small"
+      },
+      {
+        "label": "Large",
+        "value": "large"
+      }
+    ]
+  },
+  {
+    "property": "mod.personalfullscreen.lights",
+    "label": "String lights",
+    "type": "checkbox"
+  },
+  {
+    "property": "mod.personalfullscreen.hidebutton",
+    "label": "Hide the exit button (Esc still works)",
+    "type": "checkbox"
+  }
+]
