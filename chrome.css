@@ -223,3 +223,27 @@
     padding-inline-end: var(--pfs-side) !important;
   }
 }
+
+/* ---------- String lights ----------
+   Off by default. They hang below the panel, clear of the text and button. */
+@media -moz-pref("mod.personalfullscreen.lights") {
+  .pointerlockfswarning {
+    overflow: visible !important; /* popovers clip by default */
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      inset-inline: 13px; /* between the rounded corners */
+      height: round(15px * var(--pfs-size), 1px);
+      pointer-events: none;
+      background: var(--pfs-lights) left top / round(66px * var(--pfs-size), 1px) 100% round no-repeat;
+    }
+  }
+}
+
+/* One swag of lights, from Personal URL bar. It repeats along the edge. The
+   twinkling is inside the SVG and stops with Reduce Motion. */
+:root {
+  --pfs-lights: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 116 26' stroke-linecap='round' stroke-linejoin='round'><style>@media (prefers-reduced-motion:no-preference){.h,.b,.s{animation:t 4s ease-in-out infinite}}@keyframes t{0%25,to{opacity:var(--lo)}50%25{opacity:var(--hi)}}.h{--lo:0;--hi:.6;opacity:.3}.b{--lo:.65;--hi:1;opacity:.82}.s{--lo:0;--hi:.9;opacity:.45}</style><defs><radialGradient id='g0'><stop offset='.11' stop-color='%23ff5a4f'/><stop offset='1' stop-color='%23ff5a4f' stop-opacity='0'/></radialGradient><radialGradient id='g1'><stop offset='.11' stop-color='%23ffc83d'/><stop offset='1' stop-color='%23ffc83d' stop-opacity='0'/></radialGradient><radialGradient id='g2'><stop offset='.11' stop-color='%2345c977'/><stop offset='1' stop-color='%2345c977' stop-opacity='0'/></radialGradient><radialGradient id='g3'><stop offset='.11' stop-color='%234da3ff'/><stop offset='1' stop-color='%234da3ff' stop-opacity='0'/></radialGradient></defs><path d='M0 1.5Q58 17.5 116 1.5' fill='none' stroke='%23245c3c' stroke-width='1.6'/><g transform='translate(14.5 5)'><circle class='h' cy='6' r='9' fill='url(%23g0)' style='animation-delay:-1s'/><path class='b' d='M-1.8 2.5C-5 6-2.5 10.5 0 11.5 2.5 10.5 5 6 1.8 2.5Z' fill='%23ff5a4f' style='animation-delay:-1s'/><ellipse class='s' cx='-1.2' cy='5.8' rx='.8' ry='1.5' transform='rotate(11.5 -1.2 5.8)' fill='%23fff' style='animation-delay:-1s'/><rect x='-1.8' width='3.6' height='3' fill='%23245c3c'/></g><g transform='translate(43.5 9)'><circle class='h' cy='6' r='9' fill='url(%23g1)' style='animation-delay:-2.34s'/><path class='b' d='M-1.8 2.5C-5 6-2.5 10.5 0 11.5 2.5 10.5 5 6 1.8 2.5Z' fill='%23ffc83d' style='animation-delay:-2.34s'/><ellipse class='s' cx='-1.2' cy='5.8' rx='.8' ry='1.5' transform='rotate(11.5 -1.2 5.8)' fill='%23fff' style='animation-delay:-2.34s'/><rect x='-1.8' width='3.6' height='3' fill='%23245c3c'/></g><g transform='translate(72.5 9)'><circle class='h' cy='6' r='9' fill='url(%23g2)' style='animation-delay:-3.67s'/><path class='b' d='M-1.8 2.5C-5 6-2.5 10.5 0 11.5 2.5 10.5 5 6 1.8 2.5Z' fill='%2345c977' style='animation-delay:-3.67s'/><ellipse class='s' cx='-1.2' cy='5.8' rx='.8' ry='1.5' transform='rotate(11.5 -1.2 5.8)' fill='%23fff' style='animation-delay:-3.67s'/><rect x='-1.8' width='3.6' height='3' fill='%23245c3c'/></g><g transform='translate(101.5 5)'><circle class='h' cy='6' r='9' fill='url(%23g3)' style='animation-delay:-1.01s'/><path class='b' d='M-1.8 2.5C-5 6-2.5 10.5 0 11.5 2.5 10.5 5 6 1.8 2.5Z' fill='%234da3ff' style='animation-delay:-1.01s'/><ellipse class='s' cx='-1.2' cy='5.8' rx='.8' ry='1.5' transform='rotate(11.5 -1.2 5.8)' fill='%23fff' style='animation-delay:-1.01s'/><rect x='-1.8' width='3.6' height='3' fill='%23245c3c'/></g></svg>");
+}
